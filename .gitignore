@@ -1,0 +1,24 @@
+# macOS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+crash.log
+
+# Secrets
+.env
+*.dec
+*.dec.yaml
+*.agekey
+keys.txt
+kubeconfig
+
+# Helm
+charts/*/charts/
+*.tgz
