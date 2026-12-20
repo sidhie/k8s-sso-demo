@@ -48,7 +48,9 @@ ingress:
   enabled: true
   className: nginx
   host: app.127.0.0.1.nip.io
-  # TODO(oauth2): auth annotations to add later
+  scheme: http
+  auth:
+    enabled: true   # secure by default
   annotations: {}
 
 test:
