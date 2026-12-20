@@ -55,3 +55,10 @@ test:
   image:
     repository: busybox
     tag: 1.37.0
+
+# Credentials for oauth2-proxy. Intentionally empty:comes from the SOPS-encrypted;
+# environments/<env>/secrets.enc.yaml
+oauth2proxy:
+  clientID: ""
+  clientSecret: ""
+  cookieSecret: ""
