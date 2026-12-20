@@ -1,0 +1,77 @@
+{{- if empty .Values.oauth2proxy.githubUsers }}
+{{- fail "oauth2proxy.githubUsers must list at least one GitHub username, otherwise login is not restricted" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "webapp.fullname" . }}-oauth2-proxy
+  labels:
+    {{- include "webapp.labels" . | nindent 4 }}
+    app.kubernetes.io/component: oauth2-proxy
+spec:
+  replicas: {{ .Values.oauth2proxy.replicas }}
+  selector:
+    matchLabels:
+      {{- include "webapp.selectorLabels" (dict "ctx" . "component" "oauth2-proxy") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "webapp.selectorLabels" (dict "ctx" . "component" "oauth2-proxy") | nindent 8 }}
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/secret-oauth2-proxy.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: oauth2-proxy
+          image: "{{ .Values.oauth2proxy.image.repository }}:{{ .Values.oauth2proxy.image.tag }}"
+          imagePullPolicy: {{ .Values.oauth2proxy.image.pullPolicy }}
+          args:
+            - --provider=github
+            - --http-address=0.0.0.0:{{ .Values.oauth2proxy.port }}
+            - --upstream=static://202
+            - --email-domain=*
+            - --github-user={{ join "," .Values.oauth2proxy.githubUsers }}
+            - --redirect-url={{ required "oauth2proxy.redirectUrl is required" .Values.oauth2proxy.redirectUrl }}
+            - --reverse-proxy=true
+            {{- range .Values.oauth2proxy.trustedProxyIPs }}
+            - --trusted-proxy-ip={{ . }}
+            {{- end }}
+            - --set-xauthrequest=true
+            - --cookie-secure={{ .Values.oauth2proxy.cookieSecure }}
+          env:
+            - name: OAUTH2_PROXY_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "webapp.fullname" . }}-oauth2-proxy
+                  key: client-id
+            - name: OAUTH2_PROXY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "webapp.fullname" . }}-oauth2-proxy
+                  key: client-secret
+            - name: OAUTH2_PROXY_COOKIE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "webapp.fullname" . }}-oauth2-proxy
+                  key: cookie-secret
+          ports:
+            - name: http
+              containerPort: {{ .Values.oauth2proxy.port }}
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.oauth2proxy.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.oauth2proxy.securityContext | nindent 12 }}

@@ -1,0 +1,8 @@
+# Dummy values, to make helm lint/kubeconform/kube-linter to render the chart.
+oauth2proxy:
+  clientID: ci-dummy
+  clientSecret: ci-dummy
+  cookieSecret: ci-dummy
+  redirectUrl: http://example.invalid/oauth2/callback
+  githubUsers: [ci-user]
+  trustedProxyIPs: [10.0.0.0/8]

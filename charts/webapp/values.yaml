@@ -62,3 +62,30 @@ oauth2proxy:
   clientID: ""
   clientSecret: ""
   cookieSecret: ""
+  replicas: 1
+  image:
+    repository: quay.io/oauth2-proxy/oauth2-proxy
+    tag: v7.15.5
+    pullPolicy: IfNotPresent
+  port: 4180
+  service:
+    port: 80
+  # Public callback URL. Registered in the GitHub OAuth app
+  redirectUrl: ""
+  # GitHub usernames allowed to log in (set required in template)
+  githubUsers: []
+  # Pod/node CIDRs of the ingress controller; only these may set X-Forwarded-* headers
+  trustedProxyIPs: []
+  # Secure by default. dev environment turns this off (plain HTTP)
+  cookieSecure: true
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { cpu: 200m, memory: 128Mi }
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]  
