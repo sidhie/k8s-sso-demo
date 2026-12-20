@@ -80,6 +80,7 @@ oauth2proxy:
   trustedProxyIPs: []
   # Secure by default. dev environment turns this off (plain HTTP)
   cookieSecure: true
+  cookieSameSite: lax
   resources:
     requests: { cpu: 10m, memory: 32Mi }
     limits: { cpu: 200m, memory: 128Mi }

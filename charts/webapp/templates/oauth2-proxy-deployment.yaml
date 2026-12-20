@@ -40,6 +40,7 @@ spec:
             {{- end }}
             - --set-xauthrequest=true
             - --cookie-secure={{ .Values.oauth2proxy.cookieSecure }}
+            - --cookie-samesite={{ .Values.oauth2proxy.cookieSameSite }}
           env:
             - name: OAUTH2_PROXY_CLIENT_ID
               valueFrom:
