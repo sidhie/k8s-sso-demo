@@ -29,6 +29,7 @@ data:
 
         location / {
             root /usr/share/nginx/html;
+            add_header Cache-Control "no-cache" always;
             index index.html;
         }
     }
