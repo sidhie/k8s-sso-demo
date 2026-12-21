@@ -30,3 +30,15 @@ variable "ingress_nginx_chart_version" {
   type        = string
   default     = "4.15.1"
 }
+
+variable "argocd_chart_version" {
+  description = "argo-cd Helm chart version (packages Argo CD v3.6.x)"
+  type        = string
+  default     = "10.20.12"
+}
+
+variable "argocd_host" {
+  description = "Hostname for the Argo CD UI; resolves to 127.0.0.1 via nip.io"
+  type        = string
+  default     = "argocd.127.0.0.1.nip.io"
+}
