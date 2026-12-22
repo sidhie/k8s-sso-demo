@@ -9,3 +9,6 @@ oauth2proxy:
     - 10.244.0.0/24
   # dev only: the app is served over plain HTTP on localhost
   cookieSecure: false
+
+backend:
+  replica: 3
