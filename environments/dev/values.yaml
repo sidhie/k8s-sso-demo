@@ -11,4 +11,4 @@ oauth2proxy:
   cookieSecure: false
 
 backend:
-  replica: 3
+  replicas: 3
