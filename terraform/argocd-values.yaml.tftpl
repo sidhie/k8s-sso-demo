@@ -1,0 +1,86 @@
+global:
+  domain: ${argocd_host}
+
+configs:
+  params:
+    # No TLS locally; TLS would be terminated at the ingress in production.
+    "server.insecure": true
+  cm:
+    # URL-style value files that helm-secrets may handle
+    helm.valuesFileSchemes: >-
+      secrets+age-import, secrets+age-import-kubernetes,
+      secrets, https
+
+server:
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+
+notifications:
+  enabled: false
+
+repoServer:
+  initContainers:
+    - name: download-tools
+      image: alpine:3.22
+      env:
+        - name: SOPS_VERSION
+          value: "${sops_version}"
+        - name: HELM_SECRETS_VERSION
+          value: "${helm_secrets_version}"
+      command: [sh, -ec]
+      args:
+        - |
+          case "$(uname -m)" in
+            aarch64|arm64) ARCH=arm64 ;;
+            x86_64) ARCH=amd64 ;;
+            *) echo "unsupported architecture"; exit 1 ;;
+          esac
+
+          SOPS_URL=https://github.com/getsops/sops/releases/download/v$SOPS_VERSION
+          SOPS_FILE=sops-v$SOPS_VERSION.linux.$ARCH
+
+          wget -q -O /custom-tools/sops "$SOPS_URL/$SOPS_FILE"
+          wget -q -O /custom-tools/sops.checksums "$SOPS_URL/sops-v$SOPS_VERSION.checksums.txt"
+          EXPECTED=$(awk -v f="$SOPS_FILE" '$2==f {print $1}' /custom-tools/sops.checksums)
+          test -n "$EXPECTED"
+          echo "$EXPECTED  /custom-tools/sops" | sha256sum -c -
+          chmod +x /custom-tools/sops
+
+          mkdir -p /custom-tools/helm-plugins
+          wget -qO- "https://github.com/jkroepke/helm-secrets/releases/download/v$HELM_SECRETS_VERSION/helm-secrets.tar.gz" \
+            | tar -C /custom-tools/helm-plugins -xzf -
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: custom-tools
+          mountPath: /custom-tools
+
+  volumes:
+    - name: custom-tools
+      emptyDir: {}
+    - name: helm-secrets-private-keys
+      secret:
+        secretName: helm-secrets-private-keys
+        # Make Argo CD start on a fresh cluster before Secret is bootstrapped
+        optional: true
+
+  volumeMounts:
+    - name: custom-tools
+      mountPath: /custom-tools
+    - name: helm-secrets-private-keys
+      mountPath: /helm-secrets-private-keys
+      readOnly: true
+
+  env:
+    - name: HELM_PLUGINS
+      value: /custom-tools/helm-plugins/
+    - name: HELM_SECRETS_SOPS_PATH
+      value: /custom-tools/sops
+    - name: HELM_SECRETS_BACKEND
+      value: sops

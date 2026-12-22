@@ -33,24 +33,10 @@ resource "helm_release" "argocd" {
   wait             = true
   timeout          = 600
 
-  values = [yamlencode({
-    global = {
-      domain = var.argocd_host
-    }
-    configs = {
-      params = {
-        # No TLS locally; TLS would be terminated at the ingress in production.
-        "server.insecure" = true
-      }
-    }
-    server = {
-      ingress = {
-        enabled          = true
-        ingressClassName = "nginx"
-      }
-    }
-    # Turned off for this demo; saves memory on a laptop
-    notifications = { enabled = false }
+  values = [templatefile("${path.module}/argocd-values.yaml.tftpl", {
+    argocd_host          = var.argocd_host
+    sops_version         = var.sops_version
+    helm_secrets_version = var.helm_secrets_version
   })]
 
   depends_on = [helm_release.ingress_nginx]

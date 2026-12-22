@@ -42,3 +42,15 @@ variable "argocd_host" {
   type        = string
   default     = "argocd.127.0.0.1.nip.io"
 }
+
+variable "sops_version" {
+  description = "SOPS release installed into the Argo CD repo-server"
+  type        = string
+  default     = "3.13.3"
+}
+
+variable "helm_secrets_version" {
+  description = "helm-secrets release installed into the Argo CD repo-server"
+  type        = string
+  default     = "4.7.11"
+}
