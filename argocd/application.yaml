@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: webapp
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/sidhie/k8s-sso-demo.git
+    targetRevision: main
+    path: charts/webapp
+    helm:
+      valueFiles:
+        # Relative path to the chart directory (source.path)
+        - ../../environments/dev/values.yaml
+        # Decrypted by helm-secrets in the repo-server with the mounted cluster key
+        - secrets+age-import:///helm-secrets-private-keys/key.txt?../../environments/dev/secrets.enc.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: webapp
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
