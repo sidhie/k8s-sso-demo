@@ -54,3 +54,15 @@ variable "helm_secrets_version" {
   type        = string
   default     = "4.7.11"
 }
+
+variable "argocd_local_port" {
+  description = "Local port of the ingress port-forward; part of the public URL in dev"
+  type        = number
+  default     = 8080
+}
+
+variable "argocd_admin_email" {
+  description = "Email of the GitHub account that becomes Argo CD admin through SSO. Not in git; terraform.tfvars is ignored"
+  type        = string
+  default     = ""
+}

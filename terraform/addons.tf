@@ -37,7 +37,14 @@ resource "helm_release" "argocd" {
     argocd_host          = var.argocd_host
     sops_version         = var.sops_version
     helm_secrets_version = var.helm_secrets_version
+    argocd_url           = local.argocd_url
+    rbac_policy          = local.argocd_rbac_policy
   })]
 
   depends_on = [helm_release.ingress_nginx]
+}
+
+locals {
+  argocd_url         = "http://${var.argocd_host}:${var.argocd_local_port}"
+  argocd_rbac_policy = var.argocd_admin_email == "" ? "# no SSO admin configured\n" : "g, ${var.argocd_admin_email}, role:admin\n"
 }
