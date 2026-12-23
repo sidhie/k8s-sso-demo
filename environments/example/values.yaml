@@ -13,3 +13,5 @@ oauth2proxy:
     - 10.244.0.0/16
   # dev only: plain HTTP on localhost
   cookieSecure: false
+  # Create this Secret first; see README
+  existingSecret: oauth2-proxy-credentials
