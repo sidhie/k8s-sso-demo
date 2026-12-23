@@ -1,3 +1,4 @@
+{{- if .Values.ingress.auth.enabled }}
 {{- if empty .Values.oauth2proxy.githubUsers }}
 {{- fail "oauth2proxy.githubUsers must list at least one GitHub username, otherwise login is not restricted" }}
 {{- end }}
@@ -76,3 +77,4 @@ spec:
             {{- toYaml .Values.oauth2proxy.resources | nindent 12 }}
           securityContext:
             {{- toYaml .Values.oauth2proxy.securityContext | nindent 12 }}
+{{- end }}

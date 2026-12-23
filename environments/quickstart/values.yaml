@@ -1,0 +1,5 @@
+# Quick start: no authentication, no secrets. local demo only
+ingress:
+  host: app.127.0.0.1.nip.io
+  auth:
+    enabled: false

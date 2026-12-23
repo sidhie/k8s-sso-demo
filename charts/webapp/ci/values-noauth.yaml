@@ -1,0 +1,4 @@
+# Static-check values for the auth-disabled path.
+ingress:
+  auth:
+    enabled: false
