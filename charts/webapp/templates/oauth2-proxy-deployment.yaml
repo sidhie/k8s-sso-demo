@@ -18,8 +18,10 @@ spec:
     metadata:
       labels:
         {{- include "webapp.selectorLabels" (dict "ctx" . "component" "oauth2-proxy") | nindent 8 }}
+      {{- if not .Values.oauth2proxy.existingSecret }}
       annotations:
         checksum/secret: {{ include (print $.Template.BasePath "/secret-oauth2-proxy.yaml") . | sha256sum }}
+      {{- end }}
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -46,17 +48,17 @@ spec:
             - name: OAUTH2_PROXY_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "webapp.fullname" . }}-oauth2-proxy
+                  name: {{ include "webapp.oauth2proxy.secretName" . }}
                   key: client-id
             - name: OAUTH2_PROXY_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "webapp.fullname" . }}-oauth2-proxy
+                  name: {{ include "webapp.oauth2proxy.secretName" . }}
                   key: client-secret
             - name: OAUTH2_PROXY_COOKIE_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "webapp.fullname" . }}-oauth2-proxy
+                  name: {{ include "webapp.oauth2proxy.secretName" . }}
                   key: cookie-secret
           ports:
             - name: http

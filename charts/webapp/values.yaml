@@ -64,6 +64,9 @@ oauth2proxy:
   clientID: ""
   clientSecret: ""
   cookieSecret: ""
+  # Name of an existing Secret with keys client-id, client-secret, cookie-secret.
+  # When set, the chart creates no Secret and needs no credential values.
+  existingSecret: ""
   replicas: 1
   image:
     repository: quay.io/oauth2-proxy/oauth2-proxy

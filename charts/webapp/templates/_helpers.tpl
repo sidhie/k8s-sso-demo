@@ -19,3 +19,7 @@ app.kubernetes.io/name: {{ .ctx.Chart.Name }}
 app.kubernetes.io/instance: {{ .ctx.Release.Name }}
 app.kubernetes.io/component: {{ .component }}
 {{- end -}}
+
+{{- define "webapp.oauth2proxy.secretName" -}}
+{{- default (printf "%s-oauth2-proxy" (include "webapp.fullname" .)) .Values.oauth2proxy.existingSecret -}}
+{{- end -}}
