@@ -10,5 +10,5 @@ output "ingress_port_forward_command" {
 
 output "argocd_url" {
   description = "Argo CD UI (needs the port-forward above)"
-  value       = "local.argocd_url"
+  value       = local.argocd_url
 }
