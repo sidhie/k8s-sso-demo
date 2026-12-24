@@ -33,14 +33,23 @@ resource "helm_release" "argocd" {
   wait             = true
   timeout          = 600
 
-  values = [templatefile("${path.module}/argocd-values.yaml.tftpl", {
-    argocd_host          = var.argocd_host
-    sops_version         = var.sops_version
-    helm_secrets_version = var.helm_secrets_version
-    argocd_url           = local.argocd_url
-    rbac_policy          = local.argocd_rbac_policy
-  })]
-
+  values = concat(
+    [templatefile("${path.module}/argocd-values.yaml.tftpl", {
+      argocd_host          = var.argocd_host
+      sops_version         = var.sops_version
+      helm_secrets_version = var.helm_secrets_version
+      argocd_url           = local.argocd_url
+    })],
+    var.argocd_sso_enabled ? [templatefile("${path.module}/argocd-sso-values.yaml.tftpl", {
+      rbac_policy = local.argocd_rbac_policy
+    })] : []
+  )
+  lifecycle {
+    precondition {
+      condition     = !var.argocd_sso_enabled || var.argocd_admin_email != ""
+      error_message = "argocd_sso_enabled needs argocd_admin_email. Without it nobody could log in once the local admin is disabled."
+    }
+  }
   depends_on = [helm_release.ingress_nginx]
 }
 

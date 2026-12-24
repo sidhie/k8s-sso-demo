@@ -66,3 +66,9 @@ variable "argocd_admin_email" {
   type        = string
   default     = ""
 }
+
+variable "argocd_sso_enabled" {
+  description = "Enable GitHub SSO through Dex and disable the local admin. Needs the argocd-dex-github Secret (see README) and argocd_admin_email."
+  type        = bool
+  default     = false
+}
