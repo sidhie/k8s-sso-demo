@@ -8,6 +8,11 @@ Requirements: a Docker runtime with 4 CPUs and 6 GB of free memory, `minikube`, 
 
 ## Run it
 
+```bash
+git clone https://github.com/sidhie/k8s-sso-demo.git
+cd k8s-sso-demo
+```
+
 **1. Create the cluster** (about three minutes, kubectl context `challenge`):
 
 ```bash
@@ -48,7 +53,7 @@ Log in at `http://argocd.127.0.0.1.nip.io:8080` as `admin` with the printed pass
 
 ## Encrypted secrets and Argo CD SSO
 
-- **Secrets:** `environments/dev/secrets.enc.yaml` is encrypted with SOPS and age. Argo CD decrypts it with helm-secrets when it deploys `argocd/application.yaml`. Only the maintainer's keys can decrypt it. To use your own, fork the repo, set your fork as `repoURL`, replace the keys in `.sops.yaml` and the encrypted file, and store your private key as `key.txt` in the Secret `helm-secrets-private-keys` in `argocd`.
+- **Secrets:** `environments/dev/secrets.enc.yaml` is encrypted with SOPS and age. Argo CD decrypts it with helm-secrets when it deploys `argocd/application.yaml`. Only the maintainer's keys can decrypt it. To use your own, fork the repo, set your fork as `repoURL`, put your GitHub username in `environments/dev/values.yaml`, replace the keys in `.sops.yaml` and the encrypted file, and store your private key as `key.txt` in the Secret `helm-secrets-private-keys` in `argocd`.
 - **Argo CD SSO:** GitHub login through Dex, off by default. To turn it on, create a second OAuth app (callback URL `http://argocd.127.0.0.1.nip.io:8080/api/dex/callback`) and the Secret `argocd-dex-github` in `argocd` with the keys `clientID` and `clientSecret` and the label `app.kubernetes.io/part-of=argocd`. Then set `argocd_sso_enabled = true` and `argocd_admin_email` in `terraform/terraform.tfvars` and apply again.
 
 ## Limitations
