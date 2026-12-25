@@ -1,0 +1,28 @@
+# Demo Application without login. It needs no fork, no keys and no Secrets.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: webapp-quickstart
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/sidhie/k8s-sso-demo.git
+    targetRevision: main
+    path: charts/webapp
+    helm:
+      valueFiles:
+        - ../../environments/quickstart/values.yaml
+      parameters:
+        # Separate hostname, so it can run next to the app installed with Helm
+        - name: ingress.host
+          value: quickstart.127.0.0.1.nip.io
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: webapp-quickstart
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
