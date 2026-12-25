@@ -18,6 +18,7 @@ crash.log
 *.agekey
 keys.txt
 kubeconfig
+key.txt
 
 # Helm
 charts/*/charts/
