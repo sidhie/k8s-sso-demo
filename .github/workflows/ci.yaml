@@ -1,0 +1,49 @@
+name: CI
+ 
+on:
+  push:
+    branches: [main]
+  pull_request:
+ 
+permissions:
+  contents: read
+ 
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+      - run: terraform -chdir=terraform fmt -check
+      - run: terraform -chdir=terraform init -backend=false -lockfile=readonly
+      - run: terraform -chdir=terraform validate
+ 
+  chart:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        values: [values-ci, values-existing-secret, values-noauth]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5
+        with:
+          version: v4.3.3
+      - run: helm lint charts/webapp -f charts/webapp/ci/${{ matrix.values }}.yaml
+      - run: helm template webapp charts/webapp -n webapp -f charts/webapp/ci/${{ matrix.values }}.yaml > rendered.yaml
+      - name: Validate kubeconform
+        run: docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary -kubernetes-version 1.35.8 - < rendered.yaml
+      - name: Check kube-linter
+        run: docker run --rm -v "$PWD/rendered.yaml:/rendered.yaml:ro" stackrox/kube-linter:v0.8.3 lint /rendered.yaml
+ 
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Scan gitleaks
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+ 
